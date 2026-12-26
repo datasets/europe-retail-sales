@@ -1,0 +1,843 @@
+{
+  "name": "europe-retail-sales",
+  "title": "Retail Sales by European Country, Monthly",
+  "description": "Italians buy 13% less in shops and online than in 2003, while the French buy more than ever. Retail sales in 36 European countries, month by month, for most since 2000, with price rises taken out.",
+  "keywords": [
+    "retail sales Europe",
+    "retail trade volume",
+    "consumer spending",
+    "online sales",
+    "Eurostat retail trade",
+    "Italian economy",
+    "shopping"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, Turnover and volume of sales in wholesale and retail trade, monthly (sts_trtu_m)",
+      "path": "https://doi.org/10.2908/STS_TRTU_M"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 125,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "monthly": {
+          "key": [
+            "month",
+            "country_code"
+          ],
+          "dateField": "month",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "monthly",
+      "path": "data/monthly.csv",
+      "title": "Retail sales by month and country",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "country_code"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month."
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Two-letter country code (GR for Greece). EU27 is the European Union, EA21 the euro area with its 21 members."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or area."
+          },
+          {
+            "name": "retail_sales",
+            "type": "number",
+            "description": "Volume of retail sales, shops and online, without cars. Price rises are taken out, and it is adjusted for season and working days. Index, average of 2021 = 100."
+          },
+          {
+            "name": "retail_sales_12_month_average",
+            "type": "number",
+            "description": "Average of this and the 11 months before."
+          },
+          {
+            "name": "online_and_mail_order_sales",
+            "type": "number",
+            "description": "The same for firms that sell mainly online or by mail order. Blank where Eurostat has no figure."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "four-countries",
+      "title": "Italians buy less than in 2003, while French shopping keeps growing",
+      "description": "Volume of retail sales, average of 12 months, 2021 = 100, December 2000 to October 2026. Price rises are taken out. The scale starts at 50.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.day >= '2000-12-01' && datum.day <= '2026-10-01'"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'DE'"
+              },
+              {
+                "filter": "isValid(datum.retail_sales_12_month_average) && datum.retail_sales_12_month_average !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.retail_sales_12_month_average)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#b0b6c0"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    50,
+                    130
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Germany, 2021 = 100",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'DE'"
+              },
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.retail_sales_12_month_average)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Germany ' + format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5,
+              "dy": 1
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    50,
+                    130
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'FR'"
+              },
+              {
+                "filter": "isValid(datum.retail_sales_12_month_average) && datum.retail_sales_12_month_average !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.retail_sales_12_month_average)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#7d8490"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    50,
+                    130
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "France, 2021 = 100",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'FR'"
+              },
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.retail_sales_12_month_average)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'France ' + format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5,
+              "dy": -9
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    50,
+                    130
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'ES'"
+              },
+              {
+                "filter": "isValid(datum.retail_sales_12_month_average) && datum.retail_sales_12_month_average !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.retail_sales_12_month_average)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#5b6270"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    50,
+                    130
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Spain, 2021 = 100",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'ES'"
+              },
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.retail_sales_12_month_average)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Spain ' + format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5,
+              "dy": 6
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    50,
+                    130
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'IT'"
+              },
+              {
+                "filter": "isValid(datum.retail_sales_12_month_average) && datum.retail_sales_12_month_average !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.retail_sales_12_month_average)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.6,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    50,
+                    130
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Italy, 2021 = 100",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.country_code == 'IT'"
+              },
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.retail_sales_12_month_average)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Italy ' + format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5,
+              "dy": 12
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": false,
+                  "domain": [
+                    50,
+                    130
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "since-2019",
+      "title": "Retail sales are up 10% in the EU since 2019, but down in Italy",
+      "description": "Change in the volume of retail sales, 2019 to the 12 months ending in October 2026. Left out: Turkey (up 141%), and six countries without figures for both periods.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 640,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "filter": "indexof([\"Montenegro\", \"Bulgaria\", \"Cyprus\", \"Luxembourg\", \"Serbia\", \"Malta\", \"Lithuania\", \"Poland\", \"Croatia\", \"Romania\", \"Portugal\", \"France\", \"Estonia\", \"Slovenia\", \"European Union\", \"Hungary\", \"Switzerland\", \"Spain\", \"Netherlands\", \"Denmark\", \"Slovakia\", \"Germany\", \"Czechia\", \"Latvia\", \"North Macedonia\", \"Norway\", \"Finland\", \"Belgium\", \"Austria\", \"Italy\"], datum.country) >= 0 && (datum.day == '2019-12-01' || datum.day == '2026-10-01')"
+          },
+          {
+            "calculate": "datum.day == '2019-12-01' ? toNumber(datum.retail_sales_12_month_average) : null",
+            "as": "b"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "b",
+                "as": "base"
+              }
+            ],
+            "groupby": [
+              "country"
+            ]
+          },
+          {
+            "filter": "datum.day == '2026-10-01'"
+          },
+          {
+            "calculate": "100*toNumber(datum.retail_sales_12_month_average)/datum.base-100",
+            "as": "ch"
+          },
+          {
+            "calculate": "(datum.ch < -0.5 ? '−' : datum.ch >= 0.5 ? '+' : '') + format(abs(datum.ch),'.0f') + '%'",
+            "as": "lab"
+          },
+          {
+            "calculate": "max(datum.ch,0)",
+            "as": "pos"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Montenegro",
+                  "Bulgaria",
+                  "Cyprus",
+                  "Luxembourg",
+                  "Serbia",
+                  "Malta",
+                  "Lithuania",
+                  "Poland",
+                  "Croatia",
+                  "Romania",
+                  "Portugal",
+                  "France",
+                  "Estonia",
+                  "Slovenia",
+                  "European Union",
+                  "Hungary",
+                  "Switzerland",
+                  "Spain",
+                  "Netherlands",
+                  "Denmark",
+                  "Slovakia",
+                  "Germany",
+                  "Czechia",
+                  "Latvia",
+                  "North Macedonia",
+                  "Norway",
+                  "Finland",
+                  "Belgium",
+                  "Austria",
+                  "Italy"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "ch",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% change since 2019",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    -10,
+                    96
+                  ]
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "datum.country == 'Italy' || datum.country == 'European Union'",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "lab",
+                  "type": "nominal",
+                  "title": "Change since 2019"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Montenegro",
+                  "Bulgaria",
+                  "Cyprus",
+                  "Luxembourg",
+                  "Serbia",
+                  "Malta",
+                  "Lithuania",
+                  "Poland",
+                  "Croatia",
+                  "Romania",
+                  "Portugal",
+                  "France",
+                  "Estonia",
+                  "Slovenia",
+                  "European Union",
+                  "Hungary",
+                  "Switzerland",
+                  "Spain",
+                  "Netherlands",
+                  "Denmark",
+                  "Slovakia",
+                  "Germany",
+                  "Czechia",
+                  "Latvia",
+                  "North Macedonia",
+                  "Norway",
+                  "Finland",
+                  "Belgium",
+                  "Austria",
+                  "Italy"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "pos",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% change since 2019",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    -10,
+                    96
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
