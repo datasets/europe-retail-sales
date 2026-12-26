@@ -2,7 +2,7 @@
 title: "Retail Sales by European Country, Monthly"
 url: https://datahub.io/core/europe-retail-sales
 image: chart.png
-alt: Line chart of the volume of retail sales since 2000 in Italy, Spain, France and Germany, 2021 = 100. Italy falls from 112 in 2003 to 98 in 2026; France rises from 56 to 108. Source, Eurostat.
+alt: Line chart of the volume of retail sales since 2000 in Italy, Spain and France, 2021 = 100. Italy falls from 112 in 2003 to 98 in 2026; France rises from 56 to 108. Source, Eurostat.
 utm_campaign: europe_retail_sales
 factcheck: independent agent, 27 December 2026
 ---

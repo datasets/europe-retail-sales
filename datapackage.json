@@ -92,7 +92,7 @@
   ],
   "views": [
     {
-      "name": "four-countries",
+      "name": "three-countries",
       "title": "Italians buy less than in 2003, while French shopping keeps growing",
       "description": "Volume of retail sales, average of 12 months, 2021 = 100, December 2000 to October 2026. Price rises are taken out. The scale starts at 50.",
       "resources": [
@@ -134,126 +134,6 @@
           }
         ],
         "layer": [
-          {
-            "transform": [
-              {
-                "filter": "datum.country_code == 'DE'"
-              },
-              {
-                "filter": "isValid(datum.retail_sales_12_month_average) && datum.retail_sales_12_month_average !== ''"
-              },
-              {
-                "calculate": "toNumber(datum.retail_sales_12_month_average)*(1)",
-                "as": "v"
-              }
-            ],
-            "mark": {
-              "type": "line",
-              "strokeWidth": 2,
-              "color": "#b0b6c0"
-            },
-            "encoding": {
-              "x": {
-                "field": "d",
-                "type": "temporal",
-                "axis": {
-                  "title": "",
-                  "format": "%Y",
-                  "tickCount": 6,
-                  "grid": false
-                }
-              },
-              "y": {
-                "field": "v",
-                "type": "quantitative",
-                "axis": {
-                  "title": "2021 = 100",
-                  "tickCount": 5,
-                  "format": "d"
-                },
-                "scale": {
-                  "zero": false,
-                  "domain": [
-                    50,
-                    130
-                  ]
-                }
-              },
-              "tooltip": [
-                {
-                  "field": "d",
-                  "type": "temporal",
-                  "title": "Month",
-                  "format": "%B %Y"
-                },
-                {
-                  "field": "v",
-                  "type": "quantitative",
-                  "title": "Germany, 2021 = 100",
-                  "format": ".1f"
-                }
-              ]
-            }
-          },
-          {
-            "transform": [
-              {
-                "filter": "datum.country_code == 'DE'"
-              },
-              {
-                "filter": "datum.day == datum.last"
-              },
-              {
-                "calculate": "toNumber(datum.retail_sales_12_month_average)*(1)",
-                "as": "v"
-              },
-              {
-                "calculate": "'Germany ' + format(datum.v,'.0f')",
-                "as": "lab"
-              }
-            ],
-            "mark": {
-              "type": "text",
-              "fontSize": 13,
-              "fontWeight": 600,
-              "color": "#6b7280",
-              "align": "left",
-              "dx": 5,
-              "dy": 1
-            },
-            "encoding": {
-              "x": {
-                "field": "d",
-                "type": "temporal",
-                "axis": {
-                  "title": "",
-                  "format": "%Y",
-                  "tickCount": 6,
-                  "grid": false
-                }
-              },
-              "y": {
-                "field": "v",
-                "type": "quantitative",
-                "axis": {
-                  "title": "2021 = 100",
-                  "tickCount": 5,
-                  "format": "d"
-                },
-                "scale": {
-                  "zero": false,
-                  "domain": [
-                    50,
-                    130
-                  ]
-                }
-              },
-              "text": {
-                "field": "lab",
-                "type": "nominal"
-              }
-            }
-          },
           {
             "transform": [
               {
@@ -339,7 +219,7 @@
               "color": "#6b7280",
               "align": "left",
               "dx": 5,
-              "dy": -9
+              "dy": 5
             },
             "encoding": {
               "x": {
@@ -390,7 +270,7 @@
             "mark": {
               "type": "line",
               "strokeWidth": 2,
-              "color": "#5b6270"
+              "color": "#b0b6c0"
             },
             "encoding": {
               "x": {
@@ -459,7 +339,7 @@
               "color": "#6b7280",
               "align": "left",
               "dx": 5,
-              "dy": 6
+              "dy": -6
             },
             "encoding": {
               "x": {
@@ -579,7 +459,7 @@
               "color": "#111827",
               "align": "left",
               "dx": 5,
-              "dy": 12
+              "dy": 4
             },
             "encoding": {
               "x": {
