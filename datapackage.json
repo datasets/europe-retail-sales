@@ -1,7 +1,7 @@
 {
   "name": "europe-retail-sales",
   "title": "Retail Sales by European Country, Monthly",
-  "description": "Italians buy 13% less in shops and online than in 2003, while the French buy more than ever. Retail sales in 36 European countries, month by month, for most since 2000, with price rises taken out.",
+  "description": "Shops and online sellers in Italy sell 13% less than in 2003, while sales in France are at their highest since at least 2000. Retail sales in 36 European countries, month by month, for most since 2000, with price rises taken out.",
   "keywords": [
     "retail sales Europe",
     "retail trade volume",
@@ -93,7 +93,7 @@
   "views": [
     {
       "name": "three-countries",
-      "title": "Italians buy less than in 2003, while French shopping keeps growing",
+      "title": "Italian shops sell less than in 2003, while French sales are at a high",
       "description": "Volume of retail sales, average of 12 months, 2021 = 100, December 2000 to October 2026. Price rises are taken out. The scale starts at 50.",
       "resources": [
         "monthly"
@@ -500,7 +500,7 @@
     {
       "name": "since-2019",
       "title": "Retail sales are up 10% in the EU since 2019, but down in Italy",
-      "description": "Change in the volume of retail sales, 2019 to the 12 months ending in October 2026. Left out: Turkey (up 141%), and six countries without figures for both periods.",
+      "description": "Change in the volume of retail sales, 2019 to the 12 months ending in October 2026. Left out: Turkey (up 141%), and six countries without figures for both periods: Albania, Bosnia and Herzegovina, Greece, Ireland, Moldova and Sweden.",
       "resources": [
         "monthly"
       ],
